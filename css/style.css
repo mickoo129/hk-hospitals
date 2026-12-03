@@ -85,8 +85,10 @@
 /* 選中：白色膠囊、字用該分類文字色，色點保留分類色 */
 .mk-tab.on,.mk-tab.active,.mk-tab[aria-selected="true"],.mk-tab[aria-pressed="true"],.mk-tab[aria-current="page"]{background:#fff;color:var(--c-ink);font-weight:700}
 .mk-tab.on::before,.mk-tab.active::before,.mk-tab[aria-selected="true"]::before,.mk-tab[aria-pressed="true"]::before,.mk-tab[aria-current="page"]::before{box-shadow:none}
-/* 平板同手機（≤1023px）：分頁掣落第二行，一行過左右捲 */
-@media (max-width:1023px){.mk-header .mk-bar,.mk-header.mk-bar{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start;row-gap:8px;column-gap:10px;padding-top:10px;padding-bottom:8px}.mk-bar>.mk-title{flex:1}.mk-header .mk-bar>.mk-tabs,.mk-header.mk-bar>.mk-tabs{order:3;flex:none;width:100%;margin:0}}
+/* 觸控裝置（手機、平板）：分頁掣最少 40px 高，長者唔易撳錯 */
+@media (pointer:coarse){.mk-tab{min-height:40px;padding:8px 12px}}
+/* 平板（包括 iPad 橫向 1024px）同手機（≤1279px）：分頁掣落第二行，一行過左右捲 */
+@media (max-width:1279px){.mk-header .mk-bar,.mk-header.mk-bar{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start;row-gap:8px;column-gap:10px;padding-top:10px;padding-bottom:8px}.mk-bar>.mk-title{flex:1}.mk-header .mk-bar>.mk-tabs,.mk-header.mk-bar>.mk-tabs{order:3;flex:none;width:100%;margin:0}}
 .mk-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 /* 分享呢個方案（同列印按鈕一樣樣式） */
 .mk-share-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
@@ -263,7 +265,8 @@ select:focus{outline:0;border-color:var(--mk-brand)}
 .er-dist{grid-area:dist;font-family:var(--mk-num);font-weight:700;color:var(--mk-brand-ink);white-space:nowrap;font-size:15px}
 .er-wait{grid-area:wait;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;border-radius:8px;padding:5px 10px;background:var(--mk-warn-soft);color:var(--mk-warn)}
 .er-wait b{font-family:var(--mk-num);font-size:20px;line-height:1.2}
-.er-wait span{font-size:13px}
+.er-wait span{font-size:14px}
+.er-wait .wl{font-size:13px;font-weight:700;margin-right:-4px}
 .er-wait.lv-ok{background:var(--mk-brand-soft);color:var(--mk-brand-ink)}
 .er-wait.lv-hi{background:var(--mk-danger-soft);color:var(--mk-danger)}
 .er-wait.na{background:#F1F4F3;color:var(--mk-muted)}
@@ -469,3 +472,30 @@ body.dlg-open{overflow:hidden}
 .acc-note{margin:4px 0 8px;font-size:12px;line-height:1.5;color:var(--mk-muted)}
 .summary .acc-note{margin:4px 0 0}
 @media print{.acc-note{display:none}}
+
+/* ===== 2026-12 試用修正：一般等候、家庭醫學診所易搵、最近診所、預約電話 ===== */
+.btn-sm{min-height:38px;padding:0 14px;font-size:14px;background:var(--mk-brand);color:#fff}
+.btn-sm:hover{background:var(--mk-brand-ink)}
+.er-legend span{display:inline-flex;align-items:center;gap:4px;margin-right:8px}
+.er-legend .lg{margin-left:0}
+.er-legend-n{font-size:13px;color:var(--mk-muted);margin:0 2px 10px;line-height:1.55}
+.er-row{scroll-margin-top:130px}
+#gopc{scroll-margin-top:130px}
+.gp-jump{margin:0 0 10px}
+.gp-jump .link-btn{font-size:14.5px;font-weight:700;text-align:left}
+.gp-tip{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:var(--mk-brand-soft);color:var(--mk-ink);font-size:14.5px;line-height:1.6;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.gp-tip b,.summary .gp-tip b{display:block;width:100%;color:var(--mk-brand-ink);font-family:var(--mk-sans);font-size:15.5px;font-weight:700;margin:0}
+.gp-near{background:#fff;border:1px solid var(--mk-brand-line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+.gp-near h3{margin:0;padding:11px 14px;font-size:15.5px;color:var(--mk-brand-ink);background:var(--mk-brand-soft)}
+.gp-h3{font-size:15px;color:var(--mk-deep);margin:14px 2px 8px}
+.gp-locate{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;font-size:13.5px;color:var(--mk-muted)}
+.gp-list li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"m q" "a a"}
+.gp-main{grid-area:m}.gp-q{grid-area:q}
+.gp-main span{display:block;font-size:13.5px;line-height:1.5;margin-top:2px}
+.gp-main .gp-addr{color:var(--mk-ink)}
+.gp-main .gp-tmp{color:var(--mk-warn)}
+.gp-km{font-style:normal;font-family:var(--mk-num);font-weight:700;font-size:13.5px;color:var(--mk-brand-ink)}
+.gp-acts{grid-area:a;display:flex;flex-wrap:wrap;gap:8px}
+.gp-acts .act{min-height:40px}
+@media (max-width:767px){ .gp-acts .act{flex:1 1 auto;justify-content:center} }
+@media print{ .gp-jump,.gp-tip,.gp-locate,.gp-acts{display:none!important} }
