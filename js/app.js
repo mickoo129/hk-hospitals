@@ -387,7 +387,7 @@ function gpInfo(name){
 /* 醫管局原文「星期一至五(上午,下午及晚上) 星期六(上午)、日(上午)」→ 全形括號、頓號、分隔點 */
 function sessTxt(s){
   return String(s || "").replace(/\(/g, "（").replace(/\)/g, "）").replace(/[,，]/g, "、")
-    .replace(/、日（/g, "、星期日（").replace(/\s+/g, " · ").trim();
+    .replace(/([、及])日（/g, "$1星期日（").replace(/\s+/g, " · ").trim();
 }
 function gpTel(t){ return t ? t.slice(0, 4) + " " + t.slice(4) : ""; }
 function gpRow(c, wd, showKm){
