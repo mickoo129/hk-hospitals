@@ -86,11 +86,14 @@ function seg(el, items, cur, onPick){
   }).join("");
   el.onclick = function(e){ var b = e.target.closest("button"); if (b) onPick(b.getAttribute("data-v")); };
 }
+var DIST_ORDER = ["中西區","灣仔","東區","南區","油尖旺","深水埗","九龍城","黃大仙","觀塘","葵青","荃灣","屯門","元朗","北區","大埔","沙田","西貢","離島"];
 function districtsOf(r){
   var out = [];
   H.forEach(function(h){ if ((!r || h.region === r) && out.indexOf(h.district) < 0) out.push(h.district); });
-  return out.sort(function(a,b){ return a.localeCompare(b, "zh-HK"); });
+  function ix(d){ var i = DIST_ORDER.indexOf(d); return i < 0 ? 99 : i; }
+  return out.sort(function(a,b){ return ix(a) - ix(b) || a.localeCompare(b, "zh-HK"); });
 }
+function regionOfDistrict(d){ for (var i = 0; i < H.length; i++) if (H[i].district === d) return H[i].region; return ""; }
 function syncControls(){
   document.querySelectorAll("#tabs button").forEach(function(b){ var on = b.getAttribute("data-v") === st.v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
   $("erView").hidden = st.v !== "er"; $("dirView").hidden = st.v === "er";
@@ -102,7 +105,9 @@ function syncControls(){
   seg($("fType"), TYPES, st.t, function(v){ st.t = v; update(); });
   var ds = districtsOf(st.r);
   if (ds.indexOf(st.d) < 0) st.d = "";
-  $("fDistrict").innerHTML = '<option value="">全部地區</option>' + ds.map(function(d){ return '<option' + (d === st.d ? " selected" : "") + '>' + esc(d) + '</option>'; }).join("");
+  function opt(d){ return '<option' + (d === st.d ? " selected" : "") + '>' + esc(d) + '</option>'; }
+  $("fDistrict").innerHTML = '<option value="">全部地區</option>' + (st.r ? ds.map(opt).join("") :
+    REGIONS.map(function(rg){ var g = ds.filter(function(d){ return regionOfDistrict(d) === rg; }); return g.length ? '<optgroup label="' + esc(rg) + '">' + g.map(opt).join("") + '</optgroup>' : ""; }).join(""));
   $("fSpec").innerHTML = '<option value="">全部專科</option>' + window.SPECS.map(function(s){ return '<option' + (s === st.s ? " selected" : "") + '>' + esc(s) + '</option>'; }).join("");
   $("fAe").checked = st.ae; $("fSopc").checked = st.sopc; $("fAcute").checked = st.acute; $("fInst").checked = st.inst; $("fFav").checked = st.fav;
   $("favN").textContent = Object.keys(fav).length ? "（" + Object.keys(fav).length + "）" : "";
@@ -258,7 +263,7 @@ function closeRequested(){
 function erRow(h){
   var w = waitOf(h), pub = h.type === "public";
   var waitHtml = pub
-    ? (w ? '<div class="er-wait' + waitLevel(w) + '"><b>' + esc(w.t45) + '</b><span>' + (w.t3 ? "緊急 " + esc(w.t3) : "次緊急／非緊急") + '</span></div>'
+    ? (w ? '<div class="er-wait' + waitLevel(w) + '"><span class="wl">一般</span><b>' + esc(w.t45) + '</b>' + (w.t3 ? '<span>緊急 ' + esc(w.t3) + '</span>' : '') + '</div>'
          : '<div class="er-wait na"><span>等候時間暫缺</span></div>')
     : '<div class="er-wait na"><span>' + esc(h.opd || "24 小時門診") + (h.fee ? '<br><b class="er-fee">' + esc(h.fee) + '</b>' : '') + '</span></div>';
   var sg = surgeOf(h, true);
@@ -283,9 +288,10 @@ function renderEr(){
   // 私家冇等候時間數據：有位置就按距離，冇就按地區
   var pri = list.filter(function(h){ return h.type !== "public"; }).sort(here ? function(a, b){ return a._km - b._km; } : function(a, b){ return REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || a.district.localeCompare(b.district, "zh-HK"); });
   var hint = st.es === "near" && !here ? '<p class="er-hint">未取得你的位置，暫時按地區排列。請按「按距離」再試，或在瀏覽器允許定位。</p>' : (st.es === "near" ? accHint() : '');
-  $("erList").innerHTML = hint + guideHtml() + surgeBanner() +
+  $("erList").innerHTML = hint + '<p class="gp-jump"><button type="button" class="link-btn" data-gopc>不是急症？查看家庭醫學診所（普通科門診）籌額及預約電話 ↓</button></p>' + guideHtml() + surgeBanner() +
     '<h2 class="er-h">公立醫院急症室 <span>' + pub.length + ' 間 · 24 小時</span></h2>' +
-    '<p class="er-legend"><i class="lg ok"></i>1.5 小時內 <i class="lg mid"></i>2–3.5 小時 <i class="lg hi"></i>超過 3.5 小時（次緊急／非緊急，一半病人等候時間）</p>' +
+    '<p class="er-legend"><span><i class="lg ok"></i>1.5 小時內</span><span><i class="lg mid"></i>2–3.5 小時</span><span><i class="lg hi"></i>超過 3.5 小時</span></p>' +
+    '<p class="er-legend-n">「一般」指次緊急／非緊急病人（第 IV、V 類），一半病人在這時間內見到醫生；「緊急」指第 III 類。危殆、危急病人會即時處理。</p>' +
     '<div class="er-box">' + (pub.length ? pub.map(erRow).join("") : '<p class="er-empty">這個區域沒有公立急症室。</p>') + '</div>' +
     '<h2 class="er-h">私家醫院 24 小時門診／急症 <span>' + pri.length + ' 間 · 收費較高，請先致電查詢</span></h2>' +
     '<div class="er-box">' + (pri.length ? pri.map(erRow).join("") : '<p class="er-empty">這個區域沒有私家 24 小時門診。</p>') + '</div>' +
@@ -370,6 +376,36 @@ var DIST_REGION = {"中西區":"港島","灣仔區":"港島","東區":"港島","
   "荃灣區":"新界","屯門區":"新界","元朗區":"新界","北區":"新界","大埔區":"新界","沙田區":"新界","西貢區":"新界","葵青區":"新界","離島區":"離島"};
 var WD = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], WD_TC = ["日","一","二","三","四","五","六"];
 var gopcOpen = {};
+var GPI = {};
+(window.GOPC_INFO || []).forEach(function(c){ GPI[norm(c.n)] = c; });
+function gpInfo(name){
+  var k = norm(name);
+  if (GPI[k]) return GPI[k];
+  for (var x in GPI) if (k.indexOf(x) === 0 || x.indexOf(k) === 0) return GPI[x];
+  return null;
+}
+/* 醫管局原文「星期一至五(上午,下午及晚上) 星期六(上午)、日(上午)」→ 全形括號、頓號、分隔點 */
+function sessTxt(s){
+  return String(s || "").replace(/\(/g, "（").replace(/\)/g, "）").replace(/[,，]/g, "、")
+    .replace(/([、及])日（/g, "$1星期日（").replace(/\s+/g, " · ").trim();
+}
+function gpTel(t){ return t ? t.slice(0, 4) + " " + t.slice(4) : ""; }
+function gpRow(c, wd, showKm){
+  var q = c.q[WD[wd]], n = parseFloat(q);
+  var qTxt = isNaN(n) ? (q || "—") : "約 " + Math.round(n) + " 個";
+  var info = c.info;
+  var dest = info ? info.lat + "," + info.lng : c.n;
+  return '<li><div class="gp-main"><b>' + esc(c.n) + '</b>' +
+      (showKm && c._km != null ? '<em class="gp-km">約 ' + (c._km < 10 ? c._km.toFixed(1) : Math.round(c._km)) + ' 公里</em>' : '') +
+      '<span>' + esc(sessTxt(c.s)) + '</span>' +
+      (info ? '<span class="gp-addr">' + esc(info.a) + '</span>' : '') +
+      (info && info.tmp ? '<span class="gp-tmp">暫時遷址：' + esc(info.tmp) + '</span>' : '') + '</div>' +
+    '<div class="gp-q' + (isNaN(n) ? " na" : "") + '"><small>星期' + WD_TC[wd] + '平均籌額</small>' + esc(qTxt) + '</div>' +
+    '<div class="gp-acts">' +
+      (info && info.tel ? '<a class="act pri" href="tel:' + esc(info.tel) + '">' + I.tel + '電話預約 ' + esc(gpTel(info.tel)) + '</a>' : '') +
+      '<a class="act" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest) + '&travelmode=transit" target="_blank" rel="noopener">' + I.route + '路線</a>' +
+    '</div></li>';
+}
 function gopcHtml(){
   if (!gopc.length) return "";
   var wd = new Date(new Date().toLocaleString("en-US", {timeZone:"Asia/Hong_Kong"})).getDay();
@@ -382,19 +418,21 @@ function gopcHtml(){
   });
   order.sort(function(a, b){ return REGIONS.indexOf(DIST_REGION[a]) - REGIONS.indexOf(DIST_REGION[b]) || a.localeCompare(b, "zh-HK"); });
   var html = order.map(function(d){
-    var rows = by[d].map(function(c){
-      var q = c.q[WD[wd]], n = parseFloat(q);
-      var qTxt = isNaN(n) ? (q || "—") : "約 " + Math.round(n) + " 個";
-      return '<li><div class="gp-main"><b>' + esc(c.n) + '</b><span>' + esc(c.s) + '</span></div>' +
-        '<div class="gp-q' + (isNaN(n) ? " na" : "") + '"><small>星期' + WD_TC[wd] + '平均籌額</small>' + esc(qTxt) + '</div>' +
-        '<a class="act" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.n) + '" target="_blank" rel="noopener">' + I.go + '地圖</a></li>';
-    }).join("");
+    var rows = by[d].map(function(c){ return gpRow(c, wd, false); }).join("");
     return '<details class="gp-d" data-gd="' + esc(d) + '"' + (gopcOpen[d] ? " open" : "") + '><summary>' + esc(d) + '<span>' + by[d].length + ' 間</span></summary><ul class="gp-list">' + rows + '</ul></details>';
   }).join("");
-  return '<h2 class="er-h" id="gopc">不是急症？普通科（家庭醫學）門診 <span>醫管局 · 每次 $150</span></h2>' +
-    '<div class="gp-intro"><p>傷風感冒、發燒、輕微不適，可以預約公立普通科門診，通常不用在急症室輪候數小時。用 <b>HA Go</b> 手機程式或各區電話預約系統預約；部分診所夜晚、星期日及公眾假期都有應診。</p>' +
-    '<p class="waits-n">籌額是醫管局公佈過去 4 星期（' + esc(gopcInfo.period) + '）每日平均數，每星期一更新，不代表現時仍有籌額。</p></div>' +
-    (html || '<p class="er-empty">這個區域沒有資料。</p>');
+  var near = "";
+  if (here){
+    var withKm = gopc.filter(function(c){ return c.info; }).map(function(c){ c._km = km(here, c.info); return c; })
+      .sort(function(a, b){ return a._km - b._km; }).slice(0, 3);
+    near = '<div class="gp-near"><h3>離你最近的 3 間</h3><ul class="gp-list">' + withKm.map(function(c){ return gpRow(c, wd, true); }).join("") + '</ul></div>';
+  } else {
+    near = '<p class="gp-locate"><button type="button" class="btn btn-sm" data-gpnear>找離我最近的診所</button><span>需要允許網頁讀取你的位置</span></p>';
+  }
+  return '<h2 class="er-h" id="gopc">不是急症？家庭醫學診所（前稱普通科門診） <span>醫管局 · 每次 $150</span></h2>' +
+    '<div class="gp-intro"><p>傷風感冒、發燒、輕微不適，可以預約公立家庭醫學診所，通常不用在急症室輪候數小時。可用 <b>HA Go</b> 手機程式，或致電各診所的電話預約號碼（預約未來 24 小時的診症時間）。由 2026 年 8 月 15 日起，電話預約只接受<b>有來電顯示</b>的電話。部分診所夜晚、星期日及公眾假期也有應診。</p>' +
+    '<p class="waits-n">籌額是醫管局公佈過去 4 星期（' + esc(gopcInfo.period) + '）每日平均數，每星期一更新，不代表現時仍有籌額。地址及預約電話：醫管局家庭醫學診所名單（' + esc(window.GOPC_CHECKED || "") + ' 核對）。</p></div>' +
+    near + (html ? '<h3 class="gp-h3">按地區</h3>' + html : '<p class="er-empty">這個區域沒有資料。</p>');
 }
 
 function summary(n){
@@ -408,10 +446,15 @@ function summary(n){
   return '<b>' + n + '</b> 間醫院' + (tags.length ? '　' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") : '') + '　<span>' + sortTxt + '</span>' + more;
 }
 
+var GP_WORDS = /普通科|門診|街坊|家庭醫學|家庭醫生|籌|診所|gopc/i;
+function gpTip(){
+  return '<div class="gp-tip"><b>要找家庭醫學診所（前稱普通科門診）？</b>公立診所的籌額、預約電話及最近的診所，在「急症室一覽」頁下方。<button type="button" class="btn btn-sm" data-gopc>查看家庭醫學診所</button></div>';
+}
 function render(){
   var list = sortList(H.filter(function(h){ return match(h); }));
-  $("summary").innerHTML = summary(list.length) + (st.sort === "near" ? accHint() : "");
-  $("list").innerHTML = list.length ? list.map(card).join("") :
+  var gpq = st.q && GP_WORDS.test(st.q);
+  $("summary").innerHTML = summary(list.length) + (st.sort === "near" ? accHint() : "") + (gpq ? gpTip() : "");
+  $("list").innerHTML = list.length ? list.map(card).join("") : gpq ? "" :
     (st.fav && !Object.keys(fav).length
       ? '<div class="empty">你未收藏任何醫院。<br>在醫院卡片右上角按星號 ☆ 即可收藏，下次在這裡一按便找到。</div>'
       : '<div class="empty">找不到符合條件的醫院。<br>請嘗試放寬地區或專科，或<button type="button" class="link-btn" data-reset>清除篩選</button>。</div>');
@@ -447,10 +490,10 @@ function locate(done){
     here = {lat:p.coords.latitude, lng:p.coords.longitude}; done(true);
   }, function(){ done(false); }, {enableHighAccuracy:false, timeout:10000, maximumAge:300000});
 }
-function useNear(fallback){
+function useNear(fallback, after){
   locate(function(ok){
     document.querySelectorAll("[data-loc]").forEach(function(e){ e.remove(); });
-    if (st.v === "er"){ update(); return; }
+    if (st.v === "er"){ update(); if (after) after(ok); return; }
     if (!ok){
       st.sort = fallback || "area";
       update();
@@ -572,11 +615,11 @@ function loadExtra(){
   getJson("gopc").then(function(arr){
     var p = arr[0] && arr[0].Period;
     gopc = arr.filter(function(x){ return x && x.Clinic; }).map(function(x){
-      return { d: x.District, n: x.Clinic, s: x["Doctor Consultation Sessions"] || "",
+      return { d: x.District, n: x.Clinic, s: x["Doctor Consultation Sessions"] || "", info: gpInfo(x.Clinic),
         q: {Sunday:x.Sunday, Monday:x.Monday, Tuesday:x.Tuesday, Wednesday:x.Wednesday, Thursday:x.Thursday, Friday:x.Friday, Saturday:x.Saturday} };
     });
     gopcInfo = { period: p ? fmtDate(p.from) + " 至 " + fmtDate(p.to) : "" };
-    if (st.v === "er") renderEr();
+    if (st.v === "er"){ renderEr(); if (gpWant) goGopc(true); }
   }).catch(function(){});
   loadSurge();
 }
@@ -631,10 +674,31 @@ $("fSort").addEventListener("change", function(e){
 });
 function reset(){ var v = st.v, hh = st.h; st = blank(); st.v = v; st.h = hh; update(); }
 $("btnReset").addEventListener("click", reset);
+/* 跳去家庭醫學診所（普通科門診） */
+var gpWant = false;
+function goGopc(instant){
+  var el = $("gopc");
+  if (!el){ gpWant = true; return; }
+  gpWant = false;
+  el.scrollIntoView({behavior: instant ? "auto" : "smooth", block:"start"});
+}
+document.addEventListener("click", function(e){
+  if (!e.target.closest("[data-gopc]")) return;
+  e.preventDefault();
+  var switched = st.v !== "er";
+  if (switched){ st.v = "er"; st.q = ""; $("q").value = ""; update(); }
+  goGopc(switched);
+});
+document.addEventListener("click", function(e){ if (e.target.closest("[data-gpnear]")) useNear(); });
 $("btnAe").addEventListener("click", function(){
   st = blank(); st.v = "er"; st.es = "near";
-  update(); useNear();
+  update();
   $("aedInfo").scrollIntoView({behavior:"smooth", block:"start"});
+  useNear(null, function(ok){
+    if (!ok) return;
+    var first = document.querySelector("#erList .er-box .er-row");
+    if (first) first.scrollIntoView({behavior:"smooth", block:"start"});
+  });
 });
 $("tabs").addEventListener("click", function(e){
   var b = e.target.closest("button"); if (!b) return;
