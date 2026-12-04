@@ -289,11 +289,11 @@ function renderEr(){
   var pri = list.filter(function(h){ return h.type !== "public"; }).sort(here ? function(a, b){ return a._km - b._km; } : function(a, b){ return REGIONS.indexOf(a.region) - REGIONS.indexOf(b.region) || a.district.localeCompare(b.district, "zh-HK"); });
   var hint = st.es === "near" && !here ? '<p class="er-hint">未取得你的位置，暫時按地區排列。請按「按距離」再試，或在瀏覽器允許定位。</p>' : (st.es === "near" ? accHint() : '');
   $("erList").innerHTML = hint + '<p class="gp-jump"><button type="button" class="link-btn" data-gopc>不是急症？查看家庭醫學診所（普通科門診）籌額及預約電話 ↓</button></p>' + guideHtml() + surgeBanner() +
-    '<h2 class="er-h">🚑 公立醫院急症室 <span>' + pub.length + ' 間 · 24 小時</span></h2>' +
+    '<h2 class="er-h"><i class=mk-ic-ambulance aria-hidden=true></i>公立醫院急症室 <span>' + pub.length + ' 間 · 24 小時</span></h2>' +
     '<p class="er-legend"><span><i class="lg ok"></i>1.5 小時內</span><span><i class="lg mid"></i>2–3.5 小時</span><span><i class="lg hi"></i>超過 3.5 小時</span></p>' +
     '<p class="er-legend-n">「一般」指次緊急／非緊急病人（第 IV、V 類），一半病人在這時間內見到醫生；「緊急」指第 III 類。危殆、危急病人會即時處理。</p>' +
     '<div class="er-box">' + (pub.length ? pub.map(erRow).join("") : '<p class="er-empty">這個區域沒有公立急症室。</p>') + '</div>' +
-    '<h2 class="er-h">🏥 私家醫院 24 小時門診／急症 <span>' + pri.length + ' 間 · 收費較高，請先致電查詢</span></h2>' +
+    '<h2 class="er-h"><i class=mk-ic-first-aid-kit aria-hidden=true></i>私家醫院 24 小時門診／急症 <span>' + pri.length + ' 間 · 收費較高，請先致電查詢</span></h2>' +
     '<div class="er-box">' + (pri.length ? pri.map(erRow).join("") : '<p class="er-empty">這個區域沒有私家 24 小時門診。</p>') + '</div>' +
     '<p class="er-note">私家診金不包括藥物、檢查及治療，資料：' + esc(window.FEE_CHECKED || "") + '，以醫院公佈為準。看私家醫院，醫保是否包括？<a href="' + INS_URL + '" target="_blank" rel="noopener">用「醫保對照」比較 ↗</a></p>' +
     gopcHtml();
@@ -425,11 +425,11 @@ function gopcHtml(){
   if (here){
     var withKm = gopc.filter(function(c){ return c.info; }).map(function(c){ c._km = km(here, c.info); return c; })
       .sort(function(a, b){ return a._km - b._km; }).slice(0, 3);
-    near = '<div class="gp-near"><h3>📍 離你最近的 3 間</h3><ul class="gp-list">' + withKm.map(function(c){ return gpRow(c, wd, true); }).join("") + '</ul></div>';
+    near = '<div class="gp-near"><h3><i class=mk-ic-map-pin aria-hidden=true></i>離你最近的 3 間</h3><ul class="gp-list">' + withKm.map(function(c){ return gpRow(c, wd, true); }).join("") + '</ul></div>';
   } else {
     near = '<p class="gp-locate"><button type="button" class="btn btn-sm" data-gpnear>找離我最近的診所</button><span>需要允許網頁讀取你的位置</span></p>';
   }
-  return '<h2 class="er-h" id="gopc">👨‍⚕️ 不是急症？家庭醫學診所（前稱普通科門診） <span>醫管局 · 每次 $150</span></h2>' +
+  return '<h2 class="er-h" id="gopc"><i class=mk-ic-stethoscope aria-hidden=true></i>不是急症？家庭醫學診所（前稱普通科門診） <span>醫管局 · 每次 $150</span></h2>' +
     '<div class="gp-intro"><p>傷風感冒、發燒、輕微不適，可以預約公立家庭醫學診所，通常不用在急症室輪候數小時。可用 <b>HA Go</b> 手機程式，或致電各診所的電話預約號碼（預約未來 24 小時的診症時間）。由 2026 年 8 月 15 日起，電話預約只接受<b>有來電顯示</b>的電話。部分診所夜晚、星期日及公眾假期也有應診。</p>' +
     '<p class="waits-n">籌額是醫管局公佈過去 4 星期（' + esc(gopcInfo.period) + '）每日平均數，每星期一更新，不代表現時仍有籌額。地址及預約電話：醫管局家庭醫學診所名單（' + esc(window.GOPC_CHECKED || "") + ' 核對）。</p></div>' +
     near + (html ? '<h3 class="gp-h3">按地區</h3>' + html : '<p class="er-empty">這個區域沒有資料。</p>');
