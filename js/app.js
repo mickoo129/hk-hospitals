@@ -95,7 +95,7 @@ function districtsOf(r){
 }
 function regionOfDistrict(d){ for (var i = 0; i < H.length; i++) if (H[i].district === d) return H[i].region; return ""; }
 function syncControls(){
-  document.querySelectorAll("#tabs button").forEach(function(b){ var on = b.getAttribute("data-v") === st.v; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  document.querySelectorAll("#tabs button").forEach(function(b){ var on = b.getAttribute("data-v") === st.v; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   $("erView").hidden = st.v !== "er"; $("dirView").hidden = st.v === "er";
   document.body.setAttribute("data-v", st.v);
   seg($("erRegion"), [["","全港"]].concat(REGIONS.map(function(r){ return [r, r]; })), st.r, function(v){ st.r = v; update(); });
