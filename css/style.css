@@ -40,7 +40,7 @@
 .mk-ecard-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--mk-brand-ink);color:#fff!important;font-weight:700;font-size:16px;text-decoration:none!important;white-space:nowrap}
 .mk-ecard-btn:hover{background:var(--mk-deep)}
 .mk-ecard-qr{display:none}
-.mk-copy{margin:14px 0 0;font-size:13px;color:var(--mk-muted);font-family:var(--mk-sans)}
+.mk-copy{margin:14px 0 0;font-size:13px;color:var(--mk-muted);font-family:var(--mk-sans);text-wrap:balance} /* 手機唔好剩「版權所有。」一行（2026-12 Impeccable 評審）*/
 .mk-print-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
 .mk-print-btn:hover{background:var(--mk-brand-soft)}
 .mk-print-head{display:none}
