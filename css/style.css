@@ -631,3 +631,4 @@ body.dlg-open{overflow:hidden}
   .sos-txt b{font-size:16px}
   .sos-txt span{font-size:13px}
 }
+@media print{.near-btn{display:none!important}}
