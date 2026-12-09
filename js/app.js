@@ -443,7 +443,8 @@ function summary(n){
   var sortTxt = st.sort === "near" ? (here ? "按距離排序" : "按距離排序（未取得位置）") : st.sort === "wait" ? "按急症室等候時間排序" : "按地區排序";
   var hid = st.inst || st.q || st.fav ? 0 : H.filter(function(h){ return h.inst && match(h, true); }).length;
   var more = hid ? '<span class="hid">另有 ' + hid + ' 間療養／護養院舍已隱藏 <button type="button" class="link-btn" data-inst>顯示</button></span>' : '';
-  return '<b>' + n + '</b> 間醫院' + (tags.length ? '　' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") : '') + '　<span>' + sortTxt + '</span>' + more;
+  var nearBtn = st.sort !== "near" ? ' <button type="button" class="btn btn-sm near-btn" data-near>按離我最近排序</button>' : '';
+  return '<b>' + n + '</b> 間醫院' + (tags.length ? '　' + tags.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") : '') + '　<span>' + sortTxt + '</span>' + nearBtn + more;
 }
 
 var GP_WORDS = /普通科|門診|街坊|家庭醫學|家庭醫生|籌|診所|gopc/i;
@@ -667,7 +668,10 @@ document.addEventListener("click", function(e){
   if (st.v === "er") renderEr();
 });
 $("erList").addEventListener("toggle", function(e){ var d = e.target.getAttribute && e.target.getAttribute("data-gd"); if (d){ if (e.target.open) gopcOpen[d] = 1; else delete gopcOpen[d]; } }, true);
-$("summary").addEventListener("click", function(e){ if (e.target.closest("[data-inst]")){ st.inst = true; update(); } });
+$("summary").addEventListener("click", function(e){
+  if (e.target.closest("[data-inst]")){ st.inst = true; update(); }
+  if (e.target.closest("[data-near]")){ st.sort = "near"; $("fSort").value = "near"; useNear("area"); }
+});
 $("fSort").addEventListener("change", function(e){
   st.sort = e.target.value;
   if (st.sort === "near") useNear("area"); else update();
